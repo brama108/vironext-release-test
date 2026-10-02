@@ -1,0 +1,7 @@
+name: sm_multiqc
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - multiqc=1.20
+  - python=3.11.8
