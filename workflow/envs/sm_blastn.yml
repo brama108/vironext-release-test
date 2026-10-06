@@ -7,4 +7,5 @@ channels:
 dependencies:
   - blastdb=2.7.1=0
   - blastn=2.7.1=0
+  - libidn11
 prefix: /data/home/AD/brama/mambaforge/envs/sm_blastn

@@ -1,4 +1,14 @@
-#!/usr/bin/env python3
+"""Detect Illumina two-color sequencing chemistry from FASTQ headers.
+
+The script examines the first read header of an Illumina FASTQ file and
+attempts to identify instruments that use two-color sequencing chemistry.
+
+Both standard Illumina FASTQ headers and SRA-modified headers containing
+the original Illumina identifier are supported.
+
+The detection result is written as a JSON file for use by downstream
+Snakemake rules.
+"""
 
 import gzip
 import json

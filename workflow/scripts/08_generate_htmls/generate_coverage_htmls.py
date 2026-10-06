@@ -333,7 +333,7 @@ def create_coverage_graph_html(graph_file_in_path: str,
                 
                 # Set links to NCBI
                 link_accession = f"https://www.ncbi.nlm.nih.gov/nuccore/{accession}"
-                link_taxid = f"https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id={to_be_appended_taxids[0]}&lvl=3&lin=f&keep=1&srchmode=1&unlock"
+                link_taxid = f"https://www.ncbi.nlm.nih.gov/datasets/taxonomy/{to_be_appended_taxids[0]}"
                 link_parent_taxid = f"https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id={to_be_appended_taxids[1]}&lvl=3&lin=f&keep=1&srchmode=1&unlock"
                 link_parent_parent_taxid = f"https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id={to_be_appended_taxids[2]}&lvl=3&lin=f&keep=1&srchmode=1&unlock"
                 link_parent_parent_parent_taxid = f"https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id={to_be_appended_taxids[3]}&lvl=3&lin=f&keep=1&srchmode=1&unlock"
@@ -343,7 +343,7 @@ def create_coverage_graph_html(graph_file_in_path: str,
                 taxid_set = set(final_identification_table_filtered_df["taxid"].values)
                 filters_passed = "IDENTIFIED" if any(t in taxid_set for t in to_be_appended_taxids) else "FILTERED OUT"
                 # Form the strings to be appended to html file
-                to_be_appended = f"<b>{filters_passed}</b> - {to_be_appended_name} (<a href={link_accession}>{accession}</a>, TaxID <a href={link_taxid}>{to_be_appended_taxids[0]}</a>, 1-level-up TaxID <a href={link_parent_taxid}>{to_be_appended_taxids[1]}</a>, 2-levels-up TaxID <a href={link_parent_parent_taxid}>{to_be_appended_taxids[2]}</a>, 3-levels-up TaxID <a href={link_parent_parent_parent_taxid}>{to_be_appended_taxids[3]}</a>) {sequence_length}\n"
+                to_be_appended = f"<b>{filters_passed}</b> - {to_be_appended_name} (<a href={link_accession} target='_blank' rel='noopener noreferrer'>{accession}</a>, TaxID <a href={link_taxid} target='_blank' rel='noopener noreferrer'>{to_be_appended_taxids[0]}</a>, 1-level-up TaxID <a href={link_parent_taxid}>{to_be_appended_taxids[1]}</a>, 2-levels-up TaxID <a href={link_parent_parent_taxid}>{to_be_appended_taxids[2]}</a>, 3-levels-up TaxID <a href={link_parent_parent_parent_taxid}>{to_be_appended_taxids[3]}</a>) {sequence_length}\n"
                 
                 fasta_header = f">{snakemake.wildcards.sample} {accession} {to_be_appended_name} taxid {to_be_appended_taxids[0]}"
                 fasta_sequence = f"{fasta_header}\n{consensus_sequence}"

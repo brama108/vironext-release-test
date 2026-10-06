@@ -16,7 +16,7 @@ rule detect_illumina_chemistry:
     resources:
         mem_mb=200
     script:
-          "../scripts/00_detect_illumina_chemistry/detect_illumina_chemistry.py"  
+          "../scripts/00_detect_illumina_chemistry/detect_illumina_chemistry.py"
 
 rule trimming_paired:
     """
@@ -40,8 +40,6 @@ rule trimming_paired:
     params:
         quality_trim=lambda wildcards, input:
             get_quality_trim(input.chemistry),
-        #illumina_adapter_R1="AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC",
-        #illumina_adapter_R2="AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT",
     resources:
         mem_mb=200
     message: """--- Trimming on:
@@ -79,8 +77,6 @@ rule trimming_single:
     params:
         quality_trim=lambda wildcards, input:
             get_quality_trim(input.chemistry),
-        #illumina_adapter_R1="AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC",
-
     resources:
         mem_mb=200
     message: """--- Trimming on:

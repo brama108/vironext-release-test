@@ -11,7 +11,7 @@ rule run_validation:
     params:
         kaiju_nodes_file = dynamic_path.databases.kaiju_nodes_dmp,
         kaiju_db_index_file = dynamic_path.databases.kaiju_index,
-    threads: 31
+    threads: 28
     resources:
         mem_mb=102400
     conda: "sm_kaiju"

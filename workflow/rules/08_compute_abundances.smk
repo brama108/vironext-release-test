@@ -17,7 +17,7 @@ rule calculate_abundances:
         "sm_python39",
     threads: 1
     resources:
-        mem_mb=450000
+        mem_mb=250000
     shell: """
         python {params.compute_abundances_MiCoP} {input} \
         --virus \

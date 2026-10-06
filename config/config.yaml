@@ -30,3 +30,5 @@ databases:
 adapters:
   R1: "../../resources/adapters/illumina_R1.fasta"
   R2: "../../resources/adapters/illumina_R2.fasta"
+
+tmp_dir: "/path/to/tmp"
