@@ -1,4 +1,3 @@
-name: sm_cutadapt
 channels:
   - bioconda
 dependencies:

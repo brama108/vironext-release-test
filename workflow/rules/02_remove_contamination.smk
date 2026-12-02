@@ -15,13 +15,17 @@ rule remove_contamination:
         "benchmarks/00_remove_contamination/{sample}_{readnum}_001_benchmark.txt"
     params:
         output_path="00_remove_contamination",
-        fastqscreen_config=workflow.source_path("../../config/fastq_screen.conf"),
+        fastqscreen_config=(
+            config.get("fastq_screen_config")
+            or workflow.source_path("../../config/fastq_screen.conf")
+        ),
     log:
         "sn_logs/00_remove_contamination/{sample}_{readnum}_001.log"
     threads: 6
     resources:
         mem_mb=12288
     conda:  "sm_fastq-screen"
+    container: config["containers"]["sm_fastq-screen"],
     message: """--- Contamination check of raw data on:
     {input.fastq}
     with FastqScreen using {threads} cores and {resources.mem_mb} MB of RAM."""
@@ -49,6 +53,7 @@ rule repair_paired_ends:
         "sn_logs/02_repair_mates/{sample}_R1R2_001_fastqscreen.log"
     threads: 2
     conda:  "sm_bbmap"
+    container: config["containers"]["sm_bbmap"],
     resources:
         mem_mb=56320
     message: """--- Repairing mates:

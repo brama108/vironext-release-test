@@ -1,0 +1,10 @@
+List of packages in environment: "/home/gitlab-runner/builds/dBXkPeY6U/0/brama/metagenomics_snakemake/.ci-tools/envs/sm_cdbtools"
+
+  Name           Version  Build        Channel    
+────────────────────────────────────────────────────
+  _openmp_mutex  4.5      20_gnu       conda-forge
+  cdbtools       0.99     h077b44d_12  bioconda   
+  libgcc         16.2.0   ha9f2e26_7   conda-forge
+  libgomp        16.2.0   he0feb66_7   conda-forge
+  libstdcxx      16.2.0   h934c35e_7   conda-forge
+  libzlib        1.3.2    h25fd6f3_3   conda-forge

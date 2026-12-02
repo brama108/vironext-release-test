@@ -9,7 +9,8 @@ rule extract_genome_sizes:
         "benchmarks/05_coverage_tracks/genome_sizes/{sample}_R1R2_sorted_filtered_selected_accessions_genome_sizes_references_benchmark.txt"
     threads: 1
     conda:
-        "sm_python39",
+        "sm_python315",
+    container: config["containers"]["sm_python315"],
     resources:
         mem_mb=100
     shell: """
@@ -29,6 +30,7 @@ rule create_bedgraph:
         "benchmarks/05_coverage_tracks/bedgraphs/{sample}_R1R2_sorted_filtered_selected_accessions_create_bedgraph_benchmark.txt"
     conda:
         "sm_bedtools"
+    container: config["containers"]["sm_bedtools"],
     threads: 1
     resources:
         mem_mb=100
@@ -60,6 +62,7 @@ rule bedgraphtobigwig:
         "benchmarks/05_coverage_tracks/bigwigs/{sample}_R1R2_bedGraphToBigWig_benchmark.txt"
     conda:
         "sm_bedgraphtobigwig"
+    container: config["containers"]["sm_bedgraphtobigwig"],
     threads: 1
     resources:
         mem_mb=100

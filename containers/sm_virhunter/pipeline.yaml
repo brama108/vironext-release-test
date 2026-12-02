@@ -1,0 +1,27 @@
+schema_version: 1
+tool: sm_virhunter
+conda_env: sm_virhunter
+container_key: sm_virhunter
+image_name: sm_virhunter
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_virhunter/sm_virhunter.def
+fixture_dir: tests/container/sm_virhunter
+smoke_test: containers/sm_virhunter/smoke-test.sh
+result_root: test-results/containerization/sm_virhunter
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - ML_predict_viruses
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

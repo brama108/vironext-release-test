@@ -1,0 +1,30 @@
+schema_version: 1
+tool: sm_bwa-mem2
+conda_env: sm_bwa-mem2
+container_key: sm_bwa-mem2
+image_name: sm_bwa-mem2
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_bwa-mem2/sm_bwa-mem2.def
+fixture_dir: tests/container/sm_bwa-mem2
+smoke_test: containers/sm_bwa-mem2/smoke-test.sh
+result_root: test-results/containerization/sm_bwa-mem2
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - mapping
+    - create_mapping_index
+    - realign_reads
+    - contig_mapping
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

@@ -1,0 +1,27 @@
+schema_version: 1
+tool: snakemake
+conda_env: snakemake
+container_key: snakemake
+image_name: snakemake
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/snakemake/snakemake.def
+fixture_dir: tests/container/snakemake
+smoke_test: containers/snakemake/smoke-test.sh
+result_root: test-results/containerization/snakemake
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - create_snakemake_report
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

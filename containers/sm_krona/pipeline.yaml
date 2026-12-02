@@ -1,0 +1,27 @@
+schema_version: 1
+tool: sm_krona
+conda_env: sm_krona
+container_key: sm_krona
+image_name: sm_krona
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_krona/sm_krona.def
+fixture_dir: tests/container/sm_krona
+smoke_test: containers/sm_krona/smoke-test.sh
+result_root: test-results/containerization/sm_krona
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - create_pie_chart
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

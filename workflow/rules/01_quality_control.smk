@@ -10,6 +10,7 @@ rule validate_input:
         "benchmarks/validate_input/{sample}_{readnum}_001_validate_input_benchmark.txt",
     threads: 1
     conda:  "sm_validatefastq"
+    container: config["containers"]["sm_validatefastq"],
     resources:
         mem_mb=1024
     shell:
@@ -38,6 +39,7 @@ rule QC_fastqc:
 
     threads: 1
     conda:  "sm_fastqc"
+    container: config["containers"]["sm_fastqc"],
     params:
         output_path="01_fastqc/{when}/"
     resources:
@@ -93,10 +95,11 @@ rule QC_multiqc:
     threads: 1
     conda:
          "sm_multiqc"
+    container: config["containers"]["sm_multiqc"],
     resources:
         mem_mb=250
     params:
-        output_path="11_multiqc"
+        output_path="11_multiqc",
     shell: """
         multiqc --force --exclude kaiju --exclude htseq --outdir {params.output_path} .
         """

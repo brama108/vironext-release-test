@@ -1,4 +1,3 @@
-name: sm_parallel
 channels:
   - conda-forge
 dependencies:

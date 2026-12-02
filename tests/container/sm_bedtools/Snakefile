@@ -1,0 +1,64 @@
+from pathlib import Path
+
+
+FIXTURE_DIR = Path(workflow.basedir)
+RESULT_DIR = Path(config["resultdir"])
+CONTAINER_IMAGE = config["container"]
+
+
+rule all:
+    input:
+        str(RESULT_DIR / "alignments.bed"),
+        str(RESULT_DIR / "merged-regions.bed"),
+        str(RESULT_DIR / "coverage.bedgraph"),
+
+
+rule alignment_to_bed_fixture:
+    input:
+        alignment=str(FIXTURE_DIR / "input" / "alignment.bam"),
+        index=str(FIXTURE_DIR / "input" / "alignment.bam.bai"),
+    output:
+        str(RESULT_DIR / "alignments.bed"),
+    log:
+        str(RESULT_DIR / "logs" / "alignment-to-bed.log"),
+    threads: 1
+    conda:
+        "../../../workflow/envs/sm_bedtools.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "bamToBed -i {input.alignment:q} > {output:q} 2> {log:q}"
+
+
+rule merge_regions_fixture:
+    input:
+        rules.alignment_to_bed_fixture.output,
+    output:
+        str(RESULT_DIR / "merged-regions.bed"),
+    log:
+        str(RESULT_DIR / "logs" / "merge-regions.log"),
+    threads: 1
+    conda:
+        "../../../workflow/envs/sm_bedtools.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "bedtools merge -i {input:q} > {output:q} 2> {log:q}"
+
+
+rule genome_coverage_fixture:
+    input:
+        alignment=str(FIXTURE_DIR / "input" / "alignment.bam"),
+        index=str(FIXTURE_DIR / "input" / "alignment.bam.bai"),
+    output:
+        str(RESULT_DIR / "coverage.bedgraph"),
+    log:
+        str(RESULT_DIR / "logs" / "genome-coverage.log"),
+    threads: 1
+    conda:
+        "../../../workflow/envs/sm_bedtools.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "bedtools genomecov -ibam {input.alignment:q} -bg 2> {log:q} "
+        "| LC_COLLATE=C sort -k1,1 -k2,2n > {output:q}"

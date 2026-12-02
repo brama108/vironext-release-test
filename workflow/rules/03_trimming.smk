@@ -12,7 +12,8 @@ rule detect_illumina_chemistry:
     benchmark:
         "benchmarks/03_cutadapt/illumina_instrument_{sample}_benchmark.txt",
     threads: 4
-    conda: "sm_python39"
+    conda: "sm_python315"
+    container: config["containers"]["sm_python315"],
     resources:
         mem_mb=200
     script:
@@ -37,6 +38,7 @@ rule trimming_paired:
         "benchmarks/03_cutadapt/{sample}_trimmed_paired_benchmark.txt",
     threads: 4
     conda: "sm_cutadapt"
+    container: config["containers"]["sm_cutadapt"],
     params:
         quality_trim=lambda wildcards, input:
             get_quality_trim(input.chemistry),
@@ -74,6 +76,7 @@ rule trimming_single:
         "benchmarks/03_cutadapt/{sample}_trimmed_single_benchmark.txt",
     threads: 4
     conda: "sm_cutadapt"
+    container: config["containers"]["sm_cutadapt"],
     params:
         quality_trim=lambda wildcards, input:
             get_quality_trim(input.chemistry),

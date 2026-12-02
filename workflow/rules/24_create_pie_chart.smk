@@ -14,6 +14,7 @@ rule create_pie_chart:
        krona_taxonomy=dynamic_path.databases.krona_taxonomy,
     conda:
         "sm_krona"
+    container: config["containers"]["sm_krona"],
     resources:
         mem_mb=250
     shell: """

@@ -1,0 +1,27 @@
+schema_version: 1
+tool: sm_fastq-screen
+conda_env: sm_fastq-screen
+container_key: sm_fastq-screen
+image_name: sm_fastq-screen
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_fastq-screen/sm_fastq-screen.def
+fixture_dir: tests/container/sm_fastq-screen
+smoke_test: containers/sm_fastq-screen/smoke-test.sh
+result_root: test-results/containerization/sm_fastq-screen
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - remove_contamination
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

@@ -15,6 +15,7 @@ rule run_validation:
     resources:
         mem_mb=102400
     conda: "sm_kaiju"
+    container: config["containers"]["sm_kaiju"],
     shell: """
         kaiju -t {params.kaiju_nodes_file} \
             -f {params.kaiju_db_index_file} \
@@ -41,6 +42,7 @@ rule summarize_results:
     resources:
         mem_mb=5000
     conda: "sm_kaiju"
+    container: config["containers"]["sm_kaiju"],
     shell: """
         kaiju2table \
             -t {params.kaiju_nodes_file} \

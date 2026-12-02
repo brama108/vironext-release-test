@@ -2,7 +2,13 @@ import dynamic_yaml
 import json
 import os
 import sys
+import yaml
 
+from io import StringIO
+
+os.environ["PYTHONWARNINGS"] = (
+    "ignore:The exported environment contains 3rd party Python packages"
+)
 ##### Helper functions #####
 def load_config(config_path):
     "Use dynamic_yaml to resolve config paths."
@@ -59,5 +65,8 @@ SAMPLE = set(SAMPLE)
 READNUM = set(READNUM)
 path_to_snakefile = extract_path_to_snakefile()
 script_path=("/").join((path_to_snakefile.rsplit("/",1)[0],"scripts/07_generate_htmls/generate_coverage_htmls.py")),
-cfg_path = os.path.abspath(workflow.source_path('../../config/config.yaml')).split("file")[1]
-dynamic_path = load_config(cfg_path)
+# cfg_path = os.path.abspath(workflow.source_path('../../config/config.yaml')).split("file")[1]
+# dynamic_path = load_config(cfg_path)
+
+# Resolve path templates from the default config.yaml plus the user's config overrides from CLI or run.yaml.
+dynamic_path = dynamic_yaml.load(StringIO(yaml.safe_dump(dict(config))))

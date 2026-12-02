@@ -13,6 +13,7 @@ rule extract_accessions:
     threads: 1
     resources:
         mem_mb=600
-    conda: "sm_python39"
+    conda: "sm_python315"
+    container: config["containers"]["sm_python315"],
     script:
         "../scripts/02_extract_accessions/extract_accessions.py"

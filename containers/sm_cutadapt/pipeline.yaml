@@ -1,0 +1,28 @@
+schema_version: 1
+tool: sm_cutadapt
+conda_env: sm_cutadapt
+container_key: sm_cutadapt
+image_name: sm_cutadapt
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_cutadapt/sm_cutadapt.def
+fixture_dir: tests/container/sm_cutadapt
+smoke_test: containers/sm_cutadapt/smoke-test.sh
+result_root: test-results/containerization/sm_cutadapt
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - trimming_paired
+    - trimming_single
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

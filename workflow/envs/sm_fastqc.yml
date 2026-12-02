@@ -1,4 +1,3 @@
-name: sm_fastqc
 channels:
   - bioconda
 dependencies:

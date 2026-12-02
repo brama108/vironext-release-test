@@ -1,0 +1,18 @@
+# packages in environment at /data/home/AD/brama/mambaforge/envs/sm_bbmap:
+#
+# Name                     Version          Build            Channel
+_libgcc_mutex              0.1              conda_forge      conda-forge
+_openmp_mutex              4.5              2_gnu            conda-forge
+bbmap                      39.01            h92535d8_1       bioconda
+bzip2                      1.0.8            hd590300_5       conda-forge
+ca-certificates            2024.2.2         hbcca054_0       conda-forge
+libgcc-ng                  13.2.0           h807b86a_5       conda-forge
+libgomp                    13.2.0           h807b86a_5       conda-forge
+libstdcxx-ng               13.2.0           h7e041cc_5       conda-forge
+libzlib                    1.3.1            hd590300_0       conda-forge
+ncurses                    6.4              h59595ed_2       conda-forge
+openjdk                    11.0.1           h516909a_1016    conda-forge
+openssl                    1.1.1w           hd590300_0       conda-forge
+pbzip2                     1.1.13           h1fcc475_2       conda-forge
+samtools                   1.3.1            0                bioconda
+zlib                       1.3.1            hd590300_0       conda-forge

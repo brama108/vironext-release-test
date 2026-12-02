@@ -1,0 +1,26 @@
+from pathlib import Path
+
+
+# This fixture runs the same smoke test in Conda and container execution modes.
+FIXTURE_DIR = Path(workflow.basedir)
+RESULT_DIR = Path(config["resultdir"])
+CONTAINER_IMAGE = config["container"]
+SMOKE_TEST = FIXTURE_DIR / "../../../containers/sm_diamond/smoke-test.sh"
+
+
+rule all:
+    input:
+        str(RESULT_DIR / "passed.txt"),
+
+
+rule runtime_fixture:
+    output:
+        str(RESULT_DIR / "passed.txt"),
+    params:
+        smoke=str(SMOKE_TEST),
+    conda:
+        "../../../workflow/envs/sm_diamond.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "bash {params.smoke:q} > {output:q}"

@@ -1,0 +1,42 @@
+schema_version: 1
+tool: sm_python315
+conda_env: sm_python315
+container_key: sm_python315
+image_name: sm_python315
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_python315/sm_python315.def
+fixture_dir: tests/container/sm_python315
+smoke_test: containers/sm_python315/smoke-test.py
+result_root: test-results/containerization/sm_python315
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: content_hashes
+
+integration:
+  expected_rules:
+    - detect_illumina_chemistry
+    - calculate_abundances
+    - extract_species_and_sort_abundances
+    - extract_accessions
+    - consolidate_calls
+    - select_accessions
+    - filter_identification_table
+    - calculate_percentage_unambiguous_alignments
+    - extract_genome_sizes
+    - evaluate_blast
+    - create_final_identification_blast
+    - create_novel_virus_report
+    - create_virus_contig_report
+    - generate_coverage_htmls
+    - generate_species_table_htmls
+    - compute_quality_metrics
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

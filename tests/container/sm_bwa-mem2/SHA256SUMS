@@ -1,0 +1,6 @@
+4effcc462813fb066fc2c0a1ed8c51df1a02d1f990abef873628b75407282947  tests/container/sm_bwa-mem2/README.md
+c33a94b95a3873aab7ad44fcdd7674b572fd5f7a3bd0fe20e016d8ab6a2592a3  tests/container/sm_bwa-mem2/Snakefile
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  tests/container/sm_bwa-mem2/config/.gitkeep
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  tests/container/sm_bwa-mem2/expected/.gitkeep
+8967208f0371a1e0c94ccf49d352c4e0f046b44c33cfdc91b18b7f69fe4ec1e6  tests/container/sm_bwa-mem2/expected/passed.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  tests/container/sm_bwa-mem2/input/.gitkeep

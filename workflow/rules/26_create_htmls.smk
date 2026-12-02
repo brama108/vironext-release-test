@@ -18,15 +18,10 @@ rule generate_coverage_htmls:
     threads: 1
     resources:
         mem_mb=250
-    conda: "sm_python39"
+    conda: "sm_python315"
+    container: config["containers"]["sm_python315"],
     script:
         "../scripts/08_generate_htmls/generate_coverage_htmls.py"
-        # "{params.script_path}"
-        ## "{script_path_cov}"
-
-    #ToDo: uncomment the commented stuff and in common.smk delete the script_path variable. {params.script_path_cov} needd for rule generate_coverage_htmls. {script_path_cov} sowrks for report generation. params is needed for manual selection workflow
-    # This is a snakemake bug (https://github.com/snakemake/snakemake/issues/1697)
-
 
 rule generate_species_table_htmls:
     output:
@@ -46,6 +41,7 @@ rule generate_species_table_htmls:
     threads: 1
     resources:
         mem_mb=250
-    conda: "sm_python39"
+    conda: "sm_python315"
+    container: config["containers"]["sm_python315"],
     script:
         "../scripts/08_generate_htmls/generate_species_identification_table_htmls.py"

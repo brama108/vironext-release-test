@@ -1,4 +1,3 @@
-name: sm_kaiju
 channels:
   - bioconda
 dependencies:

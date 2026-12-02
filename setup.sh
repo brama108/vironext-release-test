@@ -1,50 +1,267 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# Function to log messages with timestamps
-log() {
-    echo "$(date +"%Y-%m-%d %H:%M:%S") - $1"
+# Intended Use
+# ------------
+# Configure ViroNEXT for public Apptainer users without hand-editing YAML.
+#
+# Usage
+# -----
+# Interactive: bash setup.sh
+# Automated: bash setup.sh --sampledir PATH --reference-root PATH --tmp-dir PATH
+#                          --profile local|slurm [--cores N] [--jobs N]
+#
+# Functions
+# ---------
+# usage: Show command help and the reference layout.
+# fail: Stop with a useful error.
+# need_value: Check that an option has a value.
+# expand_home_path: Expand a leading ~ using the current user's home directory.
+# absolute_path: Convert a relative path to an absolute path.
+# prompt_for: Prompt for a missing required value.
+# validate_references: Validate the reference bundle layout.
+# write_run_config: Write config/run.yaml.
+# write_profile: Write the selected user Apptainer profile.
+# main: Parse inputs, validate paths, and generate configuration.
+#
+# Imported custom functions
+# -------------------------
+# None. Only Bash and standard system commands are used.
+#
+# Workflow
+# --------
+# The user supplies host paths for FASTQs, a standardized reference bundle,
+# and temporary storage. This script validates them, writes config/run.yaml,
+# and creates an execution profile. The profile mounts the FASTQ directory
+# read-only and maps the execution-node temporary path to /scratch for tools.
+
+# Stop after errors, unset variables, or failed pipeline components.
+set -euo pipefail
+
+# Locate the repository independently of the current working directory.
+REPOSITORY_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Show all accepted options and required input directories.
+usage() {
+    # Keep the help text literal.
+    cat <<'EOF'
+Usage: bash setup.sh [OPTIONS]
+
+  --sampledir PATH       Directory containing input FASTQ files
+  --reference-root PATH  Root of the ViroNEXT reference bundle
+  --profile TYPE         local or slurm (prompted interactively when omitted)
+  --tmp-dir PATH         Writable local or compute-node temporary directory
+  --host-tmp-dir PATH    Deprecated alias for --tmp-dir
+  --cores NUMBER         Local cores (default: 1)
+  --jobs NUMBER          Maximum SLURM jobs (default: 25)
+  -h, --help             Show this help
+
+The reference root must contain:
+  FastqscreenGenomes/
+  krona_taxonomy/
+  ML_weights/virhunter/
+EOF
 }
 
-# Function to install new Conda environments
-install_conda_envs() {
-    log "Installing new Conda environments..."
-    for file in ./workflow/envs/*.yml; do
-        conda env create -f "$file" >>install.log 2>&1 &
+# Print one error and exit unsuccessfully.
+fail() {
+    # Send errors to standard error.
+    printf 'Error: %s\n' "$1" >&2
+    # Prevent invalid configuration from being written.
+    exit 1
+}
+
+# Require a value after an option.
+need_value() {
+    # Reject a missing value and another long option used as a value.
+    [[ $# -ge 2 && "$2" != --* ]] || fail "Option $1 requires a value."
+}
+
+# Expand the current user's home shortcut because tilde expansion does not run
+# on text read from a prompt or stored in an already-expanded shell variable.
+expand_home_path() {
+    # Expand a path that consists only of the home shortcut.
+    if [[ "$1" == "~" ]]; then
+        printf '%s\n' "$HOME"
+    # Expand the shortcut only when it is the first complete path component.
+    elif [[ "$1" == "~/"* ]]; then
+        printf '%s/%s\n' "$HOME" "${1#\~/}"
+    else
+        # Preserve absolute paths, relative paths, and literal embedded tildes.
+        printf '%s\n' "$1"
+    fi
+}
+
+# Convert one path to an absolute path without requiring it to exist.
+absolute_path() {
+    # Expand a user-entered home shortcut before normalizing dot components.
+    local expanded_path
+    expanded_path="$(expand_home_path "$1")"
+    # Normalize dot components without resolving filesystem symlinks.
+    realpath --canonicalize-missing --no-symlinks -- "$expanded_path"
+}
+
+# Ask interactively for a required value that was not passed as an option.
+prompt_for() {
+    # Store the caller's variable name.
+    local variable_name="$1"
+    # Store the readable prompt.
+    local prompt="$2"
+    # Prompt only when the named variable is empty.
+    if [[ -z "${!variable_name}" ]]; then
+        # Avoid waiting forever in a non-interactive process.
+        [[ -t 0 ]] || fail "Missing $variable_name. Run setup.sh --help."
+        # Assign the entered line to the caller's variable.
+        read -r -p "$prompt: " "$variable_name"
+    fi
+}
+
+# Validate the fixed public reference-bundle layout.
+validate_references() {
+    # Store the bundle root.
+    local root="$1"
+    # List all directories used by pipeline tools.
+    local required=(FastqscreenGenomes krona_taxonomy ML_weights/virhunter)
+    # Report the first missing directory precisely.
+    for item in "${required[@]}"; do
+        [[ -d "$root/$item" ]] || fail "Missing reference directory: $root/$item"
     done
-    wait
-    log "New Conda environments installed."
 }
 
-# Main function
+# Write the small user-facing workflow configuration.
+write_run_config() {
+    # Ensure the destination directory exists.
+    mkdir -p "$REPOSITORY_ROOT/config"
+    # Write only the host FASTQ path that users need to configure.
+    cat > "$REPOSITORY_ROOT/config/run.yaml" <<EOF
+# Generated by setup.sh. Run setup.sh again to change these values.
+sampledir: "$1"
+EOF
+}
+
+# Write the local or SLURM profile without changing shipped example profiles.
+write_profile() {
+    # Store inputs with descriptive names.
+    local profile_type="$1"
+    local sampledir="$2"
+    local reference_root="$3"
+    local host_tmp="$4"
+    local concurrency="$5"
+    # Select a generated profile directory.
+    local destination="$REPOSITORY_ROOT/profiles/user-apptainer-$profile_type"
+    # Create the directory if needed.
+    mkdir -p "$destination"
+    # Write common container mounts and Snakemake behavior.
+    cat > "$destination/config.yaml" <<EOF
+# Generated by setup.sh. Run setup.sh again to change this profile.
+executor: $profile_type
+software-deployment-method: apptainer
+apptainer-args: >-
+  --cleanenv
+  --bind $sampledir:$sampledir:ro
+  --bind $reference_root:/container/databases:ro
+  --bind $host_tmp:/scratch:rw
+printshellcmds: true
+keep-going: true
+rerun-triggers:
+  - mtime
+restart-times: 0
+latency-wait: 60
+EOF
+    # Add executor-specific capacity settings.
+    if [[ "$profile_type" == local ]]; then
+        printf 'cores: %s\n' "$concurrency" >> "$destination/config.yaml"
+    else
+        # Add SLURM submission limits and log behavior.
+        cat >> "$destination/config.yaml" <<EOF
+jobs: $concurrency
+local-cores: 1
+max-status-checks-per-second: 10
+slurm-jobname-prefix: vironext-container
+slurm-logdir: slurm_logs
+slurm-keep-successful-logs: true
+EOF
+    fi
+    # Return the generated directory for the final instructions.
+    printf '%s\n' "$destination"
+}
+
+# Coordinate input parsing, validation, generation, and user instructions.
 main() {
-    while true; do
-        echo
-        echo
-        echo "###################################################################################################"
-        echo "###################################################################################################"
-        echo "This script will install conda environments required to run the PEI viromics pipeline."
-        echo "Please make sure to manually delete the following existing conda environments before proceeding."
-        for file in ./workflow/envs/*.yml; do
-             echo $(basename "$file" .yml)
-        done
-        echo "Do you agree to proceed with the installation? [y/n]"
-
-        read varname
-
-        if [ "$varname" = "y" ] || [ "$varname" = "Y" ]; then
-            log "Welcome!"
-            install_conda_envs
-            echo "Installation completed."
-            exit 0
-        elif [ "$varname" = "n" ] || [ "$varname" = "N" ]; then
-            log "Installation aborted."
-            exit 0
-        else
-            echo "Please enter 'y' or 'n'."
-        fi
+    # Initialize required paths for option parsing or prompting.
+    local sampledir="" reference_root="" host_tmp=""
+    # Initialize the required profile type and optional capacity settings.
+    local profile_type="" cores="1" jobs="25"
+    # Parse all command-line arguments.
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --sampledir) need_value "$@"; sampledir="$2"; shift 2 ;;
+            --reference-root) need_value "$@"; reference_root="$2"; shift 2 ;;
+            --host-tmp-dir) need_value "$@"; host_tmp="$2"; shift 2 ;;
+            # Accept the old name so existing automated commands keep working.
+            --tmp-dir) need_value "$@"; host_tmp="$2"; shift 2 ;;
+            --profile) need_value "$@"; profile_type="$2"; shift 2 ;;
+            --cores) need_value "$@"; cores="$2"; shift 2 ;;
+            --jobs) need_value "$@"; jobs="$2"; shift 2 ;;
+            -h|--help) usage; exit 0 ;;
+            *) fail "Unknown option: $1" ;;
+        esac
     done
+    # Prompt only for required values omitted by an interactive user.
+    prompt_for sampledir "FASTQ directory"
+    prompt_for reference_root "ViroNEXT reference bundle root"
+    prompt_for profile_type "Execution profile (local or slurm)"
+    # Validate the profile before using it to select the temporary-path prompt.
+    [[ "$profile_type" == local || "$profile_type" == slurm ]] || fail "--profile must be local or slurm."
+    # Describe where the path must exist for the selected execution profile.
+    if [[ "$profile_type" == local ]]; then
+        prompt_for host_tmp "Writable local temporary directory"
+    else
+        prompt_for host_tmp "Writable compute-node temporary directory"
+    fi
+    # Validate numeric settings.
+    [[ "$cores" =~ ^[1-9][0-9]*$ ]] || fail "--cores must be a positive integer."
+    [[ "$jobs" =~ ^[1-9][0-9]*$ ]] || fail "--jobs must be a positive integer."
+    # Normalize every user path before writing it.
+    sampledir="$(absolute_path "$sampledir")"
+    reference_root="$(absolute_path "$reference_root")"
+    host_tmp="$(absolute_path "$host_tmp")"
+    # Validate input data on the machine where setup runs.
+    [[ -d "$sampledir" ]] || fail "FASTQ directory does not exist: $sampledir"
+    # Require FASTQs directly in this directory so an ancestor working
+    # directory cannot accidentally be mounted read-only by Apptainer.
+    local fastq_files=("$sampledir"/*_R1_001.fastq.gz)
+    [[ -e "${fastq_files[0]}" ]] || fail \
+        "No *_R1_001.fastq.gz files found directly in FASTQ directory: $sampledir"
+    # A local run needs its temporary directory here, while a SLURM run needs
+    # the path only on its compute nodes and may not expose it on the headnode.
+    if [[ "$profile_type" == local ]]; then
+        [[ -d "$host_tmp" ]] || fail "Temporary directory does not exist: $host_tmp"
+        [[ -w "$host_tmp" ]] || fail "Temporary directory is not writable: $host_tmp"
+    fi
+    validate_references "$reference_root"
+    # Generate the user runtime configuration.
+    write_run_config "$sampledir"
+    # Select the capacity setting appropriate for the executor.
+    local concurrency="$cores"
+    [[ "$profile_type" == slurm ]] && concurrency="$jobs"
+    # Generate the profile and capture its directory.
+    local generated_profile
+    generated_profile="$(write_profile "$profile_type" "$sampledir" "$reference_root" "$host_tmp" "$concurrency")"
+    # Explain the host-to-container mapping and give the next command.
+    printf '\nConfiguration complete.\n'
+    if [[ "$profile_type" == local ]]; then
+        printf 'Local temporary directory: %s\n' "$host_tmp"
+    else
+        printf 'Compute-node temporary directory: %s\n' "$host_tmp"
+    fi
+    printf 'Container temporary directory: /scratch\n'
+    printf 'Validate with:\n'
+    # Print absolute repository paths so validation works from any directory.
+    printf 'snakemake --snakefile %q --configfile %q --profile %q --dry-run\n' \
+        "$REPOSITORY_ROOT/workflow/Snakefile" \
+        "$REPOSITORY_ROOT/config/run.yaml" \
+        "$generated_profile"
 }
 
-# Call the main function
-main
-
+# Start the setup workflow with all supplied arguments.
+main "$@"

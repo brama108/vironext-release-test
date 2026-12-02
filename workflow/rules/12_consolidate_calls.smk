@@ -14,6 +14,7 @@ rule consolidate_calls:
     threads: 1
     resources:
         mem_mb=5000
-    conda: "sm_python39"
+    conda: "sm_python315"
+    container: config["containers"]["sm_python315"],
     script:
         "../scripts/04_consolidate_calls/consolidate_calls.py"

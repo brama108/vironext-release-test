@@ -51,6 +51,9 @@ Designed for researchers and public health laboratories, ViroNEXT supports appli
 
 ViroNEXT can be accessed through a publicly available web portal or executed locally as a Snakemake workflow.
 
+Maintainers publish reviewed releases to the public repository by following the
+[GitHub release procedure](docs/maintainer/public-github-release.md).
+
 ---
 
 # 🌐 Analyze Your Data Online
@@ -114,23 +117,125 @@ Upload your sequencing data directly through the ViroNEXT web interface.
 
 ## Option 2 — Local Installation
 
-Clone the repository
+### Prerequisites
+
+The local pipeline installation has been tested with Conda 26.9.4 and
+Snakemake 9.27.0.
+
+Before running the setup, ensure that:
+
+- Snakemake is installed in the active environment. SLURM execution also
+  requires the Snakemake SLURM executor plugin.
+- Apptainer is available locally and on every SLURM execution node.
+- For SLURM execution, `sbatch` and `srun` are available and the user is
+  permitted to submit jobs.
+- The FASTQ directory and reference bundle are readable from every execution
+  node.
+- For local execution, the selected temporary directory exists and is
+  writable on the local machine. For SLURM execution, it exists and is
+  writable on every compute node; it does not need to exist on the headnode.
+
+The setup script configures ViroNEXT, but does not install software, download
+the reference bundle, test cluster access or start the workflow.
+
+### Configure ViroNEXT
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/brama108/ViroNEXT.git
 cd ViroNEXT
 ```
 
-Run the installation script
+Download and unpack the ViroNEXT reference bundle. Its directory must contain:
+
+```text
+FastqscreenGenomes/
+krona_taxonomy/
+ML_weights/virhunter/
+```
+
+Configure the input, reference data, temporary storage and execution profile:
 
 ```bash
 bash setup.sh
 ```
 
-> **Note**
->
-> The installation script is currently under active development.
-> Depending on the operating system, some Conda environments may require manual installation.
+The script prompts for the FASTQ directory, reference-bundle root, writable
+temporary directory and execution type (`local` or `slurm`). It writes:
+
+- `config/run.yaml`
+- `profiles/user-apptainer-local/config.yaml` or
+  `profiles/user-apptainer-slurm/config.yaml`
+
+The FASTQ directory is mounted read-only at its absolute path, the reference
+bundle is mounted read-only as `/container/databases`, and the selected
+temporary directory is mounted read-write as `/scratch`.
+
+For a local profile, the setup script verifies that the temporary directory
+exists and is writable. For a SLURM profile, it does not require the path to be
+available on the headnode; the directory must instead exist and be writable on
+the compute nodes where Apptainer starts.
+
+Running `setup.sh` again replaces `config/run.yaml` and the generated profile
+for the selected execution type. Do not keep manual changes in generated files,
+because they will be overwritten. Paths containing spaces should be avoided.
+
+### Validate and run
+
+Run the validation command printed by `setup.sh`. For example, a local setup
+prints a command equivalent to:
+
+```bash
+snakemake \
+  --snakefile workflow/Snakefile \
+  --configfile config/run.yaml \
+  --profile profiles/user-apptainer-local \
+  --dry-run
+```
+
+Review the dry-run and resolve any missing inputs or cluster configuration.
+When it succeeds, start the workflow with the same command without
+`--dry-run`:
+
+```bash
+snakemake \
+  --snakefile workflow/Snakefile \
+  --configfile config/run.yaml \
+  --profile profiles/user-apptainer-local \
+  --report \
+  --report-after-run
+```
+
+For SLURM, use the generated `profiles/user-apptainer-slurm` profile. Clusters
+that require an account, partition or node exclusions need the corresponding
+Snakemake SLURM settings, for example:
+
+```yaml
+default-resources:
+  slurm_account: "ACCOUNT"
+  slurm_partition: "PARTITION"
+  slurm_extra: "--exclude=NODE"
+```
+
+These site-specific settings are not currently collected by `setup.sh` and
+must be added again if the generated SLURM profile is replaced by a later setup
+run.
+
+For the maintained institutional Conda configuration, run from the repository
+root with the versioned Conda configuration and SLURM profile:
+
+```bash
+snakemake \
+  --snakefile workflow/Snakefile \
+  --configfile config/config_conda.yaml \
+  --profile profiles/conda-slurm \
+  --report \
+  --report-after-run
+```
+
+This mode uses `config/fastq_screen_conda.conf`, whose database paths are
+specific to the configured institutional filesystem.
 
 ---
 
@@ -162,15 +267,18 @@ Intermediate files are retained to ensure reproducibility.
 A complete example analysis is included in the repository.
 
 ```
-docs/
-└── examples/
-    ├── sample_R1.fastq.gz
-    ├── sample_R2.fastq.gz
-    ├── sample_report.html
-    └── README.md
+├── example/
+│   ├── data/
+│   │   └── cs063_R1_001.fastq.gz
+│   └── expected_results/
+│       ├── IGV/
+│       │   ├── cs063_R1R2_sorted_filtered.bam
+│       │   ├── cs063_R1R2_sorted_filtered.bam.bai
+│       │   └── cs063_references.fasta
+│       └── cs063_v1.0.1_report.html
 ```
 
-The example dataset (~5,000–10,000 reads) allows users to verify their installation and explore the generated report without using their own sequencing data.
+The example dataset allows users to verify their installation and explore the generated report without using their own sequencing data.
 
 ---
 
@@ -197,7 +305,15 @@ Until then, please cite this GitHub repository.
 
 # License
 
-**License information will be added later.**
+ViroNEXT is free and open-source software licensed under the
+GNU General Public License version 3.0 (GPL-3.0-only).
+
+You may use, modify, and redistribute ViroNEXT under the terms
+of this license. Distributed modified versions must comply with
+the GPL-3.0 license requirements, including making the
+corresponding source code available to recipients.
+
+See the [LICENSE](LICENSE) file for details.
 
 ---
 
@@ -222,5 +338,5 @@ Paul-Ehrlich-Straße 51-59
 63225 Langen  
 Germany
 
-📧 markus [dot] braun [at] pei [dot] de
+📧 bioinformatics [at] pei [dot] de
 

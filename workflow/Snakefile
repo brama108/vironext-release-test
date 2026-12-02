@@ -1,3 +1,4 @@
+# load the standard config file (can be merged with --configfile config/run.yaml via CLI)
 configfile: workflow.source_path("../config/config.yaml")
 
 include: "rules/00_common.smk"
@@ -27,7 +28,7 @@ include: "rules/23_create_htmls_ai.smk"
 include: "rules/24_create_pie_chart.smk"
 include: "rules/25_create_word_cloud.smk"
 include: "rules/26_create_htmls.smk"
-include: "rules/27_qm_metrics.smk"
+# include: "rules/27_qm_metrics.smk"
 include: "rules/28_create_snakemake_report.smk"
 
 # 2 rules produce the same output, so we need to define which one should be executed
@@ -39,4 +40,5 @@ else:
 
 rule all:
     input:
-        report=f"report_pipelineV{config['pipeline_version']}_{config['databases']['RVDB_description']}.html",
+        # report=f"report_pipelineV{config['pipeline_version']}_{config['databases']['RVDB_description']}.html",
+        report="11_multiqc/multiqc_report.html"

@@ -13,6 +13,7 @@ rule get_number_unambiguous_alignments:
          f"benchmarks/{path_to_abiguous_alignments}/{{sample}}/{{sample}}_{{accession}}_unambiguous_alignments_benchmark.txt",
     conda:
         "sm_sambamba",
+    container: config["containers"]["sm_sambamba"],
     threads:11
     resources:
         mem_mb=1024
@@ -42,6 +43,7 @@ rule get_total_number_alignments:
     resources:
         mem_mb=1024
     conda: "sm_sambamba"
+    container: config["containers"]["sm_sambamba"],
     shell:
         """
         sambamba view -t {threads} -f sam \
@@ -62,6 +64,7 @@ rule calculate_percentage_unambiguous_alignments:
         f"sn_logs/{path_to_abiguous_alignments}/{{sample}}/{{sample}}_pct.log"
     benchmark:
         f"benchmarks/{path_to_abiguous_alignments}/{{sample}}/{{sample}}_pct_benchmark.txt"
-    conda: "sm_python39"
+    conda: "sm_python315"
+    container: config["containers"]["sm_python315"],
     threads: 1
     script: "../scripts/06_calculate_percentage_unamgiguous_alignments/calculate_percentage_unambiguous_alignments.py"

@@ -9,8 +9,8 @@ rule extract_unmapped_reads_paired:
         rules.sort_and_convert.output
     benchmark:
         "benchmarks/13_ML_predict_virus/extract_unmapped_reads_paired/{sample}_unmapped_benchmark.txt"
-    conda:
-        "sm_samtools"
+    conda: "sm_samtools"
+    container: config["containers"]["sm_samtools"]
     threads: 2
     resources:
         mem_mb=100
@@ -42,8 +42,8 @@ rule extract_unmapped_reads_single:
         rules.sort_and_convert.output
     benchmark:
         "benchmarks/13_ML_predict_virus/extract_unmapped_reads_single/{sample}_unmapped_benchmark.txt"
-    conda:
-        "sm_samtools"
+    conda: "sm_samtools"
+    container: config["containers"]["sm_samtools"]
     threads: 2
     resources:
         mem_mb=100
@@ -74,8 +74,8 @@ rule assemble_contigs_paired:
         "benchmarks/13_ML_predict_virus/assembled_contigs_{sample}/contigs_benchmark.txt"
     params:
         tmp_dir=config["tmp_dir"]
-    conda:
-        "sm_spades"
+    conda: "sm_spades"
+    container: config["containers"]["sm_spades"],
         #"../envs/spades.yml"
     threads: 10
     resources:
@@ -108,6 +108,7 @@ rule assemble_contigs_single:
         tmp_dir=config["tmp_dir"]
     conda:
         "sm_spades"
+    container: config["containers"]["sm_spades"],
         #"../envs/spades.yml"
     threads: 10
     resources:
@@ -140,6 +141,7 @@ rule contig_mapping:
         "sn_logs/13_ML_predict_virus/{sample}_contig_align.log"
     conda:
         "sm_bwa-mem2"
+    container: config["containers"]["sm_bwa-mem2"],
     threads: 5
     resources: mem_mb=5000
     shell: """
@@ -162,6 +164,7 @@ rule contig_mapping_stats:
         "13_ML_predict_virus/contigs_remap/{sample}_contig_remap.sam"
     conda:
         "sm_samtools"
+    container: config["containers"]["sm_samtools"],
     threads: 1
     resources: mem_mb=1000
     shell: """
@@ -192,13 +195,14 @@ rule ML_predict_viruses:
         vh_config=workflow.source_path("../../config/config_virhunter.yml")
     conda:
         "sm_virhunter"
+    container: config["containers"]["sm_virhunter"],
         #"../envs/virhunter.yml"
     threads: 25
     resources:
         #partition="GPU"
         mem_mb=250000
     shell: """
-        export LD_LIBRARY_PATH=$CONDA_PREFIX/lib/
+        export LD_LIBRARY_PATH="${{CONDA_PREFIX:-/opt/conda}}/lib${{LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}"
 
         sed -e 's|<G>|{input}|' \
             -e 's|<H>|{params.vh_model}|' \

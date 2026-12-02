@@ -30,6 +30,7 @@ rule extract_subalignment:
     resources:
         mem_mb=150
     conda: "sm_samtools"
+    container: config["containers"]["sm_samtools"]
     shell: """
         # Avoid crash if samtools returns with non-zero exit code (due to small file size). Error will be handled in the if statement
         set +e
@@ -57,6 +58,7 @@ rule extract_reads:
     resources:
         mem_mb=100
     conda: "sm_samtools"
+    container: config["containers"]["sm_samtools"]
     shell: """ 
         samtools fastq \
         -@ {threads} {input} > {output}

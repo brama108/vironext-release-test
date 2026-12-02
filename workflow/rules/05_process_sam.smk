@@ -11,7 +11,8 @@ rule sort_and_convert:
     threads: 8
     resources:
         mem_mb=8192
-    conda: "sm_samtools"
+    conda: "sm_samtools",
+    container: config["containers"]["sm_samtools"],
     shell: """
         samtools sort -@ {threads} \
         -O bam \
@@ -24,8 +25,8 @@ rule index_bam:
         temp("04_bwa_micop/sorted/{sample}_R1R2_sorted.bam.bai"),
     input:    
         rules.sort_and_convert.output
-    conda:
-        "sm_samtools",
+    conda: "sm_samtools",
+    container: config["containers"]["sm_samtools"],
     threads: 2
     resources:
         mem_mb=100

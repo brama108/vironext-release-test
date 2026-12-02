@@ -1,0 +1,12 @@
+List of packages in environment: "/home/gitlab-runner/builds/dBXkPeY6U/0/brama/metagenomics_snakemake/.ci-tools/envs/sm_blastn"
+
+  Name           Version  Build       Channel    
+───────────────────────────────────────────────────
+  _openmp_mutex  4.5      20_gnu      conda-forge
+  blastdb        2.7.1    0           kantorlab  
+  blastn         2.7.1    0           kantorlab  
+  libgcc         16.2.0   ha9f2e26_7  conda-forge
+  libgcc-ng      16.2.0   h69a702a_7  conda-forge
+  libgomp        16.2.0   he0feb66_7  conda-forge
+  libiconv       1.18     h0cb94f2_3  conda-forge
+  libidn11       1.34     h1cef754_0  conda-forge

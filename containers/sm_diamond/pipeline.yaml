@@ -1,0 +1,27 @@
+schema_version: 1
+tool: sm_diamond
+conda_env: sm_diamond
+container_key: sm_diamond
+image_name: sm_diamond
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_diamond/sm_diamond.def
+fixture_dir: tests/container/sm_diamond
+smoke_test: containers/sm_diamond/smoke-test.sh
+result_root: test-results/containerization/sm_diamond
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - classify_contigs
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

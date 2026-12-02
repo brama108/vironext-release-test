@@ -1,0 +1,91 @@
+from pathlib import Path
+
+
+FIXTURE_DIR = Path(workflow.basedir)
+RESULT_DIR = Path(config["resultdir"])
+# Keep each execution mode's logs beside its results so only results are hashed.
+LOG_DIR = RESULT_DIR.with_name(f"{RESULT_DIR.name}-logs")
+CONTAINER_IMAGE = config["container"]
+REFERENCE = "refA"
+
+
+rule all:
+    input:
+        str(RESULT_DIR / "mapq-filtered.sam"),
+        str(RESULT_DIR / "unique.sam"),
+        str(RESULT_DIR / "refA-total.txt"),
+        str(RESULT_DIR / "refA-unambiguous.txt"),
+
+
+rule filter_by_mapq_fixture:
+    input:
+        alignment=str(FIXTURE_DIR / "input" / "alignment.bam"),
+        index=str(FIXTURE_DIR / "input" / "alignment.bam.bai"),
+    output:
+        str(RESULT_DIR / "mapq-filtered.sam"),
+    log:
+        str(LOG_DIR / "filter-by-mapq.log"),
+    threads: 2
+    conda:
+        "../../../workflow/envs/sm_sambamba.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "sambamba view -t {threads} -h -f sam "
+        "-F '(mapping_quality<1 or mapping_quality>=20)' "
+        "{input.alignment} -o {output} > {log} 2>&1"
+
+
+rule adjust_multimappers_fixture:
+    input:
+        rules.filter_by_mapq_fixture.output,
+    output:
+        str(RESULT_DIR / "unique.sam"),
+    log:
+        str(LOG_DIR / "adjust-multimappers.log"),
+    threads: 2
+    conda:
+        "../../../workflow/envs/sm_sambamba.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "sambamba view -t {threads} -h --sam-input -f sam "
+        "-F 'mapping_quality >= 1 and not (unmapped or secondary_alignment) "
+        "and not ([XA] != null or [SA] != null)' "
+        "{input} -o {output} > {log} 2>&1"
+
+
+rule count_total_fixture:
+    input:
+        alignment=str(FIXTURE_DIR / "input" / "alignment.bam"),
+        index=str(FIXTURE_DIR / "input" / "alignment.bam.bai"),
+    output:
+        str(RESULT_DIR / "refA-total.txt"),
+    log:
+        str(LOG_DIR / "count-total.log"),
+    threads: 2
+    conda:
+        "../../../workflow/envs/sm_sambamba.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "sambamba view -t {threads} -f sam {input.alignment} {REFERENCE} "
+        "2> {log} | wc -l > {output}"
+
+
+rule count_unambiguous_fixture:
+    input:
+        alignment=str(FIXTURE_DIR / "input" / "alignment.bam"),
+        index=str(FIXTURE_DIR / "input" / "alignment.bam.bai"),
+    output:
+        str(RESULT_DIR / "refA-unambiguous.txt"),
+    log:
+        str(LOG_DIR / "count-unambiguous.log"),
+    threads: 2
+    conda:
+        "../../../workflow/envs/sm_sambamba.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "sambamba view -t {threads} -f sam -F '(mapping_quality>=60)' "
+        "{input.alignment} {REFERENCE} 2> {log} | wc -l > {output}"

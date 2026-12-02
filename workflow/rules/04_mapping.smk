@@ -17,6 +17,7 @@ rule mapping:
         "benchmarks/04_bwa_micop/{sample}_R1R2_001_bwa_benchmark.txt"
     conda:
         "sm_bwa-mem2"
+    container: config["containers"]["sm_bwa-mem2"],
     threads: 26
     resources: mem_mb=43008
     shell: """

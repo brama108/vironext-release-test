@@ -1,7 +1,31 @@
 sampledir: "fastqs"
-pipeline_version: 1.0.1
+pipeline_version: 1.0.2
 protein_database_kaiju: "protRVDBv29"
 protein_database_diamond: "nr_clustered (access date 2025-12-01)"
+
+# Validated public container images.
+containers:
+  sm_python315: "oras://ghcr.io/brama108/vironext/sm_python315:v1-319c1e578af5"
+  sm_sambamba: "oras://ghcr.io/brama108/vironext/sm_sambamba:v1-e472a55f4ab3"
+  sm_bbmap: "oras://ghcr.io/brama108/vironext/sm_bbmap:v1-9c25ddeadc59"
+  sm_bedgraphtobigwig: "oras://ghcr.io/brama108/vironext/sm_bedgraphtobigwig:v1-010a8c4fed82"
+  sm_blastn: "oras://ghcr.io/brama108/vironext/sm_blastn:v1-3207a501f3b1"
+  sm_bedtools: "oras://ghcr.io/brama108/vironext/sm_bedtools:v1-2a1ebf6696a3"
+  sm_bwa-mem2: "oras://ghcr.io/brama108/vironext/sm_bwa-mem2:v1-0167e97b3d7a"
+  sm_cdbtools: "oras://ghcr.io/brama108/vironext/sm_cdbtools:v1-d11660c68afe"
+  sm_cutadapt: "oras://ghcr.io/brama108/vironext/sm_cutadapt:v1-456bb802cc10"
+  sm_diamond: "oras://ghcr.io/brama108/vironext/sm_diamond:v1-29e8701e1c2c"
+  sm_fastq-screen: "oras://ghcr.io/brama108/vironext/sm_fastq-screen:v1-900cc3fe0b12"
+  sm_fastqc: "oras://ghcr.io/brama108/vironext/sm_fastqc:v1-ae7e59611597"
+  sm_kaiju: "oras://ghcr.io/brama108/vironext/sm_kaiju:v1-8541e091e308"
+  sm_krona: "oras://ghcr.io/brama108/vironext/sm_krona:v1-f395ba2d9c25"
+  sm_multiqc: "oras://ghcr.io/brama108/vironext/sm_multiqc:v1-3062d43f5bf6"
+  sm_samtools: "oras://ghcr.io/brama108/vironext/sm_samtools:v1-9045490e1b89"
+  sm_spades: "oras://ghcr.io/brama108/vironext/sm_spades:v1-0f7807759514"
+  sm_validatefastq: "oras://ghcr.io/brama108/vironext/sm_validatefastq:v1-8f38b8d6b6ce"
+  sm_virhunter: "oras://ghcr.io/brama108/vironext/sm_virhunter:v1-aabfe661cefa"
+  snakemake: "oras://ghcr.io/brama108/vironext/snakemake:v1-135c4393e6c3"
+  sm_wordcloud: "oras://ghcr.io/brama108/vironext/sm_wordcloud:v1-60689cb48126"
 
 # filter parameters
 parameters:
@@ -11,11 +35,11 @@ parameters:
   read_cutoff_ML: 100 # minimum number of reads mapping to a contig to be considered for ML classification
 
 databases:
-  home: "/path/to/data"
-  micop_data: "{databases.home}/path/to/vironext_databases"
+  home: "/container/databases"
+  micop_data: "{databases.home}"
   RVDB_description: "contaRemoved_condC-RVDBv29.0"
   RVDB_blast_description: "contaRemoved_C-RVDBv29.0"
-  krona_taxonomy: "{databases.micop_data}/krona_taxonomy"
+  krona_taxonomy: "{databases.home}/krona_taxonomy"
   taxonomy_db: "{databases.micop_data}/NCBI_taxonomy/{databases.RVDB_description}_dmpfiles.db"
   micop_acc2info: "{databases.micop_data}/accession2info/accession2info_{databases.RVDB_description}.txt"
   condensed_RVDB: "{databases.micop_data}/{databases.RVDB_description}/{databases.RVDB_description}.fasta"
@@ -25,10 +49,10 @@ databases:
   kaiju_names_dmp: "{databases.micop_data}/kaiju_files/names.dmp"
   kaiju_index: "{databases.micop_data}/kaiju_files/kaiju_db_rvdb.fmi"
   cdb_index: "{databases.micop_data}/{databases.RVDB_description}/{databases.RVDB_description}.fasta.cidx"
-  virhunter_weights: "{databases.micop_data}/virhunter_models"
+  virhunter_weights: "{databases.home}/ML_weights/virhunter"
   
 adapters:
   R1: "../../resources/adapters/illumina_R1.fasta"
   R2: "../../resources/adapters/illumina_R2.fasta"
 
-tmp_dir: "/path/to/tmp"
+tmp_dir: "/scratch"

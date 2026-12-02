@@ -1,0 +1,29 @@
+schema_version: 1
+tool: sm_bedtools
+conda_env: sm_bedtools
+container_key: sm_bedtools
+image_name: sm_bedtools
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_bedtools/sm_bedtools.def
+fixture_dir: tests/container/sm_bedtools
+smoke_test: containers/sm_bedtools/smoke-test.sh
+result_root: test-results/containerization/sm_bedtools
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - alignment2regions
+    - merge_regions
+    - create_bedgraph
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

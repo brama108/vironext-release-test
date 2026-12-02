@@ -1,4 +1,3 @@
-name: sm_krona
 channels:
   - bioconda
 dependencies:

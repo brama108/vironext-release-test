@@ -1,0 +1,27 @@
+schema_version: 1
+tool: sm_validatefastq
+conda_env: sm_validatefastq
+container_key: sm_validatefastq
+image_name: sm_validatefastq
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_validatefastq/sm_validatefastq.def
+fixture_dir: tests/container/sm_validatefastq
+smoke_test: containers/sm_validatefastq/smoke-test.sh
+result_root: test-results/containerization/sm_validatefastq
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - validate_input
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

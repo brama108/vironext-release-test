@@ -1,0 +1,28 @@
+schema_version: 1
+tool: sm_spades
+conda_env: sm_spades
+container_key: sm_spades
+image_name: sm_spades
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_spades/sm_spades.def
+fixture_dir: tests/container/sm_spades
+smoke_test: containers/sm_spades/smoke-test.sh
+result_root: test-results/containerization/sm_spades
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - assemble_contigs_paired
+    - assemble_contigs_single
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

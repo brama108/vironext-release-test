@@ -1,0 +1,27 @@
+schema_version: 1
+tool: sm_blastn
+conda_env: sm_blastn
+container_key: sm_blastn
+image_name: sm_blastn
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_blastn/sm_blastn.def
+fixture_dir: tests/container/sm_blastn
+smoke_test: containers/sm_blastn/smoke-test.sh
+result_root: test-results/containerization/sm_blastn
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - revalidate_blast
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

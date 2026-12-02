@@ -10,6 +10,7 @@ rule generate_coverages:
         "benchmarks/15_realignment/05_coverages/{sample}_R1R2_sorted_filtered_selected_accessions_sorted.graph_benchmark.txt"
     conda:
         "sm_samtools",
+    container: config["containers"]["sm_samtools"]
     threads: 1
     resources:
         mem_mb=120

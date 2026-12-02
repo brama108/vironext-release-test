@@ -1,0 +1,27 @@
+schema_version: 1
+tool: sm_multiqc
+conda_env: sm_multiqc
+container_key: sm_multiqc
+image_name: sm_multiqc
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_multiqc/sm_multiqc.def
+fixture_dir: tests/container/sm_multiqc
+smoke_test: containers/sm_multiqc/smoke-test.sh
+result_root: test-results/containerization/sm_multiqc
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - QC_multiqc
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

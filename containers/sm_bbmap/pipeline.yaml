@@ -1,0 +1,27 @@
+schema_version: 1
+tool: sm_bbmap
+conda_env: sm_bbmap
+container_key: sm_bbmap
+image_name: sm_bbmap
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_bbmap/sm_bbmap.def
+fixture_dir: tests/container/sm_bbmap
+smoke_test: containers/sm_bbmap/smoke-test.sh
+result_root: test-results/containerization/sm_bbmap
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - repair_paired_ends
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

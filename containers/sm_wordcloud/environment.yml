@@ -1,0 +1,4 @@
+channels:
+- conda-forge
+dependencies:
+- wordcloud=1.9.3

@@ -1,4 +1,3 @@
-# ToDo: The rules of this file could go into a module/subworkflow
 rule alignment2regions:
     """
     Convert bam to bed file.
@@ -13,6 +12,7 @@ rule alignment2regions:
     resources:
         mem_mb=100
     conda: "sm_bedtools"
+    container: config["containers"]["sm_bedtools"],
     shell: """
         bamToBed -i {input} > {output}
         """
@@ -31,6 +31,7 @@ rule merge_regions:
     resources:
         mem_mb=51200
     conda: "sm_bedtools"
+    container: config["containers"]["sm_bedtools"],
     shell: """ 
         bedtools merge -i {input} > {output}
         """
@@ -58,7 +59,8 @@ checkpoint select_accessions:
     threads: 1
     resources:
         mem_mb=50
-    conda: "sm_python39"
+    conda: "sm_python315"
+    container: config["containers"]["sm_python315"],
     script:
         "../scripts/03_select_accessions/select_accessions.py"
 
@@ -80,7 +82,8 @@ rule filter_identification_table:
     threads: 1
     resources:
         mem_mb=5000
-    conda: "sm_python39"
+    conda: "sm_python315"
+    container: config["containers"]["sm_python315"],
     script:
         "../scripts/05_filter_identification_table/filter_identification_table.py"
 
@@ -100,6 +103,7 @@ rule extract_references:
     resources:
         mem_mb=5000
     conda: "sm_cdbtools"
+    container: config["containers"]["sm_cdbtools"],
     shell: """
         cat {input} |
         cdbyank  {params.cdbtools_index}  \
@@ -120,6 +124,7 @@ rule create_mapping_index:
     resources:
         mem_mb=5000
     conda: "sm_bwa-mem2"
+    container: config["containers"]["sm_bwa-mem2"],
     shell: """
     bwa-mem2 index {input}
     """
@@ -138,6 +143,7 @@ rule create_fasta_index:
     resources:
         mem_mb=5000
     conda: "sm_samtools"
+    container: config["containers"]["sm_samtools"],
     shell: """
     if [ -s {input} ]; then
         samtools faidx {input}
@@ -166,6 +172,7 @@ rule realign_reads:
     resources:
         mem_mb=12288
     conda: "sm_bwa-mem2"
+    container: config["containers"]["sm_bwa-mem2"],
     shell: """
         bwa-mem2 mem -t {threads} \
         {input.reference} \

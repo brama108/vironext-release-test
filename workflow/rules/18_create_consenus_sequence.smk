@@ -10,6 +10,7 @@ rule generate_consensus:
         "benchmarks/15_realignment/07_consenus_sequence/{sample}_R1R2_sorted_filtered_selected_accessions_sorted_consensus_benchmark.txt"
     conda:
         "sm_samtools",
+    container: config["containers"]["sm_samtools"]
     threads: 1
     resources:
         mem_mb=2048

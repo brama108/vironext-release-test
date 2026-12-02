@@ -8,6 +8,7 @@ rule create_snakemake_report:
     benchmark:
         "benchmarks/12_report/report_benchmark.txt"
     conda: "snakemake"
+    container: config["containers"]["snakemake"],
     params:
         snakefile=path_to_snakefile,
         sampledir=config["sampledir"],

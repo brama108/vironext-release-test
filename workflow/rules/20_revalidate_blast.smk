@@ -13,6 +13,7 @@ rule revalidate_blast:
     params:
         blast_rvdb_database=dynamic_path.databases.blast_RVDB,
     conda: "sm_blastn"
+    container: config["containers"]["sm_blastn"],
     threads: 4
     resources:
         mem_mb=4096
@@ -34,7 +35,8 @@ rule evaluate_blast:
         "16_revalidation_blast/{sample}_R1R2_sorted_filtered_selected_accessions_sorted_consensus_blast_filtered.out",
     benchmark:
         "benchmarks/16_revalidation_blast/{sample}_R1R2_sorted_filtered_selected_accessions_sorted_consensus_blast_filtered_benchmark.txt"
-    conda: "sm_python39"
+    conda: "sm_python315"
+    container: config["containers"]["sm_python315"],
     params:
         taxonomy_path=dynamic_path.databases.taxonomy_db,
     script:

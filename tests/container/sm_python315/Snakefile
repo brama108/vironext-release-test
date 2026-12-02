@@ -1,0 +1,32 @@
+from pathlib import Path
+
+
+FIXTURE_DIR = Path(workflow.basedir)
+RESULT_DIR = Path(config["resultdir"])
+CONTAINER_IMAGE = config["container"]
+SAMPLE = "micop_low_complex_formattted_headers"
+
+
+rule all:
+    input:
+        str(RESULT_DIR / "quality_metrics" / f"{SAMPLE}.jpg"),
+        str(RESULT_DIR / "quality_metrics" / f"{SAMPLE}.txt"),
+
+
+rule compute_quality_metrics_fixture:
+    input:
+        str(FIXTURE_DIR / "input" / "final_identification.tsv"),
+    output:
+        str(RESULT_DIR / "quality_metrics" / "{sample}.jpg"),
+        str(RESULT_DIR / "quality_metrics" / "{sample}.txt"),
+    params:
+        3,
+        500,
+        150,
+        str(FIXTURE_DIR / "input" / "ground_truth.tsv"),
+    conda:
+        "../../../workflow/envs/sm_python315.yml"
+    container:
+        CONTAINER_IMAGE
+    script:
+        "../../../workflow/scripts/qm_metrics.py"

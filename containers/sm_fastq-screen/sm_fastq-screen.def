@@ -1,0 +1,34 @@
+Bootstrap: docker
+From: mambaorg/micromamba@sha256:3509d6d05b1cb3925a48a5311887700d3a7a0907a889ab100fa1cb460d91a6de
+
+%labels
+    org.opencontainers.image.title sm_fastq-screen
+    org.opencontainers.image.version v1
+    org.opencontainers.image.source https://github.com/brama108/vironext
+    org.opencontainers.image.revision {{ BUILD_INPUT_COMMIT }}
+
+%files
+    environment.conda-linux-64.lock.txt /opt/vironext/environment.conda-linux-64.lock.txt
+    requirements-pip.txt /opt/vironext/requirements-pip.txt
+    smoke-test.sh /opt/vironext/smoke-test.sh
+
+%post
+    set -eu
+    export MAMBA_ROOT_PREFIX=/opt/conda
+    /bin/micromamba install --yes --name base --file /opt/vironext/environment.conda-linux-64.lock.txt
+    if test -s /opt/vironext/requirements-pip.txt; then
+        /opt/conda/bin/python -m pip install --require-hashes --no-deps --requirement /opt/vironext/requirements-pip.txt
+    fi
+    /bin/micromamba clean --all --yes
+
+%environment
+    export MAMBA_ROOT_PREFIX=/opt/conda
+    export PATH=/opt/conda/bin:$PATH
+    export LANG=C.UTF-8
+    export LC_ALL=C.UTF-8
+
+%test
+    /bin/bash /opt/vironext/smoke-test.sh
+
+%runscript
+    exec "$@"

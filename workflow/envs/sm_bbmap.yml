@@ -1,4 +1,3 @@
-name: sm_bbmap
 channels:
   - bioconda
 dependencies:

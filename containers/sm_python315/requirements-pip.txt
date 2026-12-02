@@ -1,0 +1,2 @@
+kaleido==0.2.1 \
+    --hash=sha256:aa21cf1bf1c78f8fa50a9f7d45e1003c387bd3d6fe0a767cfbbf344b95bdc3a8

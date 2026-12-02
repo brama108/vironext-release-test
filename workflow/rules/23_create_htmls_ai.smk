@@ -15,7 +15,8 @@ rule create_novel_virus_report:
     params:
         readcutoff=dynamic_path.parameters.read_cutoff_ML,
     conda:
-        "sm_python39"
+        "sm_python315"
+    container: config["containers"]["sm_python315"],
     threads: 1
     resources:
         mem_mb=500
@@ -35,7 +36,8 @@ rule create_virus_contig_report:
     benchmark:
         "benchmarks/13_ML_predict_virus/report/{sample}_novel_virus_sequence_benchmark.txt"
     conda:
-        "sm_python39"
+        "sm_python315"
+    container: config["containers"]["sm_python315"],
     threads: 1
     resources:
         mem_mb=500

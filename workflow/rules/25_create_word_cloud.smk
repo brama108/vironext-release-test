@@ -12,5 +12,6 @@ rule create_word_cloud:
     resources:
         mem_mb=100
     conda: "sm_wordcloud"
+    container: config["containers"]["sm_wordcloud"],
     script:
         "../scripts/07_generate_wordcloud/generate_wordcloud.py"

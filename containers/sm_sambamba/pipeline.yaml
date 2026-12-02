@@ -1,0 +1,30 @@
+schema_version: 1
+tool: sm_sambamba
+conda_env: sm_sambamba
+container_key: sm_sambamba
+image_name: sm_sambamba
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_sambamba/sm_sambamba.def
+fixture_dir: tests/container/sm_sambamba
+smoke_test: containers/sm_sambamba/smoke-test.sh
+result_root: test-results/containerization/sm_sambamba
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - filter_by_mapQ
+    - adjust_multimappers
+    - get_number_unambiguous_alignments
+    - get_total_number_alignments
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

@@ -14,6 +14,7 @@ rule classify_contigs:
         diamond_database=dynamic_path.databases.diamond__classify_contigs,
     conda:
         "sm_diamond"
+    container: config["containers"]["sm_diamond"],
     threads: 21
     resources:
         mem_mb=7680

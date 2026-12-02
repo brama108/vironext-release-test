@@ -10,6 +10,7 @@ rule compute_preliminary_coverages:
         "benchmarks/08_extract_high_coverage_species/{sample}_R1R2_sorted_filtered_benchmark.txt"
     conda:
         "sm_samtools",
+    container: config["containers"]["sm_samtools"]
     threads: 1
     resources:
         mem_mb=5120

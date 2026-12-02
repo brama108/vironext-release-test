@@ -1,0 +1,27 @@
+schema_version: 1
+tool: sm_wordcloud
+conda_env: sm_wordcloud
+container_key: sm_wordcloud
+image_name: sm_wordcloud
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_wordcloud/sm_wordcloud.def
+fixture_dir: tests/container/sm_wordcloud
+smoke_test: containers/sm_wordcloud/smoke-test.sh
+result_root: test-results/containerization/sm_wordcloud
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - create_word_cloud
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

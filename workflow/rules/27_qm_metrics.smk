@@ -1,4 +1,3 @@
-# ToDo: change conda env to python 39
 rule compute_quality_metrics:
     input:
         rules.create_final_identification_blast.output,
@@ -13,7 +12,8 @@ rule compute_quality_metrics:
         config["parameters"]["min_covbases"],
         config["parameters"]["min_region_length"],
         dynamic_path.databases.ground_truth,
-    conda: "sm_python39",
+    conda: "sm_python315",
+    container: config["containers"]["sm_python315"],
     resources:
         mem_mb=300,
     script:

@@ -1,0 +1,7 @@
+@HD	VN:1.6	SO:coordinate
+@SQ	SN:refA	LN:100
+@SQ	SN:refB	LN:100
+@PG	ID:sambamba	CL:view --sam-input -f bam -o /tmp/sambamba-fixture.hI0TPw/unsorted.bam /data/home/AD/brama/scripts/metagenomics_snakemake/tests/container/sambamba/input/source.sam	VN:1.0
+high20	0	refA	3	20	10M	*	0	0	GTACGTACGT	IIIIIIIIII
+unique60	0	refA	4	60	10M	*	0	0	TACGTACGTA	IIIIIIIIII
+refB60	0	refB	1	60	10M	*	0	0	TACGTACGTA	IIIIIIIIII

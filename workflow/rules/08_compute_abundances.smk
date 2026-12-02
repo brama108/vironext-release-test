@@ -14,7 +14,8 @@ rule calculate_abundances:
     benchmark:
         "benchmarks/07_calculate_abundances/{sample}_R1R2_001_calculate_abundances_benchmark.txt"
     conda:
-        "sm_python39",
+        "sm_python315",
+    container: config["containers"]["sm_python315"],
     threads: 1
     resources:
         mem_mb=250000
@@ -40,7 +41,8 @@ rule extract_species_and_sort_abundances:
     benchmark:
         "benchmarks/07_calculate_abundances/{sample}_R1R2_sorted_filtered_abundances_species_benchmark.txt"
     conda:
-        "sm_python39",
+        "sm_python315",
+    container: config["containers"]["sm_python315"],
     threads: 1
     resources:
         mem_mb=250

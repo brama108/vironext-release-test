@@ -1,0 +1,28 @@
+schema_version: 1
+tool: sm_kaiju
+conda_env: sm_kaiju
+container_key: sm_kaiju
+image_name: sm_kaiju
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_kaiju/sm_kaiju.def
+fixture_dir: tests/container/sm_kaiju
+smoke_test: containers/sm_kaiju/smoke-test.sh
+result_root: test-results/containerization/sm_kaiju
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - run_validation
+    - summarize_results
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

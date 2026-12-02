@@ -10,6 +10,7 @@ rule filter_by_mapQ:
         "benchmarks/06_mapQ/{sample}_R1R2_001_filter_by_mapQ_benchmark.txt"
     conda:
         "sm_sambamba",
+    container: config["containers"]["sm_sambamba"],
     threads:11
     resources:
         mem_mb=1024

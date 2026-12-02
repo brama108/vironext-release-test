@@ -1,0 +1,9 @@
+channels:
+- kantorlab
+- conda-forge
+- bioconda
+- defaults
+dependencies:
+- blastdb=2.7.1=0
+- blastn=2.7.1=0
+- libidn11
