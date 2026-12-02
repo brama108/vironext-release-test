@@ -147,13 +147,60 @@ git clone https://github.com/brama108/ViroNEXT.git
 cd ViroNEXT
 ```
 
-Download and unpack the ViroNEXT reference bundle. Its directory must contain:
+Download and unpack the ViroNEXT reference bundle from
+https://vironext.bihealth.org/documentation#downloads. Select its top-level
+directory as the reference-bundle root when running `setup.sh`. Apptainer
+mounts this directory as `/container/databases`; it must have the following
+layout for the default configuration:
 
 ```text
-FastqscreenGenomes/
-krona_taxonomy/
-ML_weights/virhunter/
+reference-bundle/
+├── FastqscreenGenomes/
+│   ├── Human/
+│   │   └── Homo_sapiens.GRCh38.*         # Bowtie 2 index files
+│   ├── Mouse/
+│   │   └── Mus_musculus.GRCm38.*         # Bowtie 2 index files
+│   ├── Cow/
+│   │   └── Cow.*                         # Bowtie 2 index files
+│   └── rRNA/
+│       └── GRCm38_rRNA.*                 # Bowtie 2 index files
+├── krona_taxonomy/
+│   └── ...                               # Krona taxonomy database
+├── ML_weights/
+│   └── virhunter/
+│       ├── model_5_500.h5
+│       ├── model_7_500.h5
+│       ├── model_10_500.h5
+│       ├── RF_500.joblib
+│       ├── model_5_1000.h5
+│       ├── model_7_1000.h5
+│       ├── model_10_1000.h5
+│       └── RF_1000.joblib
+├── NCBI_taxonomy/
+│   └── contaRemoved_condC-RVDBv29.0_dmpfiles.db
+├── accession2info/
+│   └── accession2info_contaRemoved_condC-RVDBv29.0.txt
+├── contaRemoved_condC-RVDBv29.0/
+│   ├── contaRemoved_condC-RVDBv29.0.fasta
+│   └── contaRemoved_condC-RVDBv29.0.fasta.cidx
+├── blast/
+│   └── contaRemoved_C-RVDBv29.0_blastdb_out.fasta.*
+│                                           # BLAST database index files
+├── diamond/
+│   └── diamond_clustered_nr/
+│       └── nr_cluster.dmnd
+└── kaiju_files/
+    ├── nodes.dmp
+    ├── names.dmp
+    └── kaiju_db_rvdb.fmi
 ```
+
+The `*` suffix denotes all index files belonging to the displayed basename;
+it is not a literal filename. In particular, FastQ Screen requires complete
+Bowtie 2 indexes, and BLAST requires the complete database created for the
+configured `contaRemoved_C-RVDBv29.0_blastdb_out.fasta` prefix. Directory and
+file names are case-sensitive. If another reference release is used, update
+the corresponding paths and descriptions in the configuration together.
 
 Configure the input, reference data, temporary storage and execution profile:
 
@@ -221,22 +268,6 @@ default-resources:
 These site-specific settings are not currently collected by `setup.sh` and
 must be added again if the generated SLURM profile is replaced by a later setup
 run.
-
-For the maintained institutional Conda configuration, run from the repository
-root with the versioned Conda configuration and SLURM profile:
-
-```bash
-snakemake \
-  --snakefile workflow/Snakefile \
-  --configfile config/config_conda.yaml \
-  --profile profiles/conda-slurm \
-  --report \
-  --report-after-run
-```
-
-This mode uses `config/fastq_screen_conda.conf`, whose database paths are
-specific to the configured institutional filesystem.
-
 ---
 
 # Input
