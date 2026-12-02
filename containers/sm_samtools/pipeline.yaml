@@ -1,0 +1,37 @@
+schema_version: 1
+tool: sm_samtools
+conda_env: sm_samtools
+container_key: sm_samtools
+image_name: sm_samtools
+image_version: v1
+registry_base: oras://ghcr.io/brama108/vironext
+
+definition: containers/sm_samtools/sm_samtools.def
+fixture_dir: tests/container/sm_samtools
+smoke_test: containers/sm_samtools/smoke-test.sh
+result_root: test-results/containerization/sm_samtools
+
+resources:
+  cpus: 2
+  memory_per_cpu: 8G
+
+comparison:
+  method: exact
+
+integration:
+  expected_rules:
+    - sort_and_convert
+    - index_bam
+    - extract_subalignment
+    - extract_reads
+    - compute_preliminary_coverages
+    - create_fasta_index
+    - generate_coverages
+    - generate_consensus
+    - extract_unmapped_reads_paired
+    - extract_unmapped_reads_single
+    - contig_mapping_stats
+
+production_dry_run:
+  sample: container_dryrun
+  target: quality_metrics/{sample}.txt

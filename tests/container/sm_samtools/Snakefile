@@ -1,0 +1,79 @@
+from pathlib import Path
+
+
+FIXTURE_DIR = Path(workflow.basedir)
+RESULT_DIR = Path(config["resultdir"])
+CONTAINER_IMAGE = config["container"]
+
+
+rule all:
+    input:
+        str(RESULT_DIR / "alignment.bam.bai"),
+        str(RESULT_DIR / "reference.fasta.fai"),
+        str(RESULT_DIR / "coverage.graph.txt"),
+        str(RESULT_DIR / "consensus.fasta"),
+
+
+rule index_bam_fixture:
+    input:
+        str(FIXTURE_DIR / "input" / "alignment.bam"),
+    output:
+        str(RESULT_DIR / "alignment.bam.bai"),
+    log:
+        str(RESULT_DIR / "logs" / "index-bam.log"),
+    threads: 2
+    conda:
+        "../../../workflow/envs/sm_samtools.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "samtools index -@ {threads} -o {output} {input} 2> {log}"
+
+
+rule index_fasta_fixture:
+    input:
+        str(FIXTURE_DIR / "input" / "reference.fasta"),
+    output:
+        reference=temp(str(RESULT_DIR / "reference.fasta")),
+        index=str(RESULT_DIR / "reference.fasta.fai"),
+    log:
+        str(RESULT_DIR / "logs" / "index-fasta.log"),
+    conda:
+        "../../../workflow/envs/sm_samtools.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "(cp -- {input} {output.reference} && samtools faidx {output.reference}) "
+        "2> {log}"
+
+
+rule coverage_fixture:
+    input:
+        str(FIXTURE_DIR / "input" / "alignment.bam"),
+    output:
+        str(RESULT_DIR / "coverage.graph.txt"),
+    log:
+        str(RESULT_DIR / "logs" / "coverage.log"),
+    conda:
+        "../../../workflow/envs/sm_samtools.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "samtools coverage --histogram --ascii --excl-flags 1536 {input} "
+        "> {output} 2> {log}"
+
+
+rule consensus_fixture:
+    input:
+        str(FIXTURE_DIR / "input" / "alignment.bam"),
+    output:
+        str(RESULT_DIR / "consensus.fasta"),
+    log:
+        str(RESULT_DIR / "logs" / "consensus.log"),
+    conda:
+        "../../../workflow/envs/sm_samtools.yml"
+    container:
+        CONTAINER_IMAGE
+    shell:
+        "samtools consensus --ambig --min-depth 5 --format fasta "
+        "--output {output} {input} 2> {log}"
